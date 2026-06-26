@@ -1,44 +1,50 @@
 <template>
   <div class="container">
-    <router-link to="/">⬅ Volver al inicio</router-link>
+    <router-link class="volver" to="/">⬅ Volver al inicio</router-link>
 
-    <div v-if="cargando">
-      <p>Cargando información...</p>
-    </div>
+    <p v-if="cargando">Cargando información...</p>
 
     <div v-else-if="lugar">
-      <h1>{{ lugar.nombre }}</h1>
-
-      <p>🌡️ Temperatura actual: {{ lugar.climaActual.temperature }} °C</p>
-
-      <p>💨 Viento: {{ lugar.climaActual.windspeed }} km/h</p>
+      <section class="hero">
+        <h1>{{ lugar.nombre }}</h1>
+        <p>🌡️ {{ lugar.climaActual.temperature }} °C</p>
+        <p>💨 Viento: {{ lugar.climaActual.windspeed }} km/h</p>
+      </section>
 
       <h2>Estadísticas de la semana</h2>
 
       <div v-if="estadisticas" class="estadisticas">
-        <p>🔥 Máxima: {{ estadisticas.maxima }} °C</p>
-        <p>❄️ Mínima: {{ estadisticas.minima }} °C</p>
-        <p>📊 Promedio: {{ estadisticas.promedio }} °C</p>
+        <div class="stat-card">
+          <span>🔥</span>
+          <strong>{{ estadisticas.maxima }} °C</strong>
+          <p>Máxima</p>
+        </div>
+
+        <div class="stat-card">
+          <span>❄️</span>
+          <strong>{{ estadisticas.minima }} °C</strong>
+          <p>Mínima</p>
+        </div>
+
+        <div class="stat-card">
+          <span>📊</span>
+          <strong>{{ estadisticas.promedio }} °C</strong>
+          <p>Promedio</p>
+        </div>
       </div>
 
       <h2>Pronóstico</h2>
 
-      <ul>
-        <li v-for="(fecha, index) in lugar.pronostico.time" :key="fecha">
-          {{ fecha }}
-
-          - Máx:
-          {{ lugar.pronostico.temperature_2m_max[index] }} °C
-
-          - Mín:
-          {{ lugar.pronostico.temperature_2m_min[index] }} °C
-        </li>
-      </ul>
+      <div class="pronostico">
+        <div v-for="(fecha, index) in lugar.pronostico.time" :key="fecha" class="dia-card">
+          <h3>{{ fecha }}</h3>
+          <p>⬆ Máx: {{ lugar.pronostico.temperature_2m_max[index] }} °C</p>
+          <p>⬇ Mín: {{ lugar.pronostico.temperature_2m_min[index] }} °C</p>
+        </div>
+      </div>
     </div>
 
-    <div v-else>
-      <p>No se encontró el lugar.</p>
-    </div>
+    <p v-else>No se encontró el lugar.</p>
   </div>
 </template>
 
@@ -89,16 +95,86 @@ export default {
 
 <style scoped>
 .container {
-  max-width: 900px;
+  max-width: 1200px;
   margin: auto;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #0077b6;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.hero {
+  background: linear-gradient(135deg, #caf0f8, #ffffff);
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.hero h1 {
+  font-size: 42px;
+  color: #023e8a;
+  margin-bottom: 10px;
+}
+
+.hero p {
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+.estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+  margin: 20px 0 35px;
+}
+
+.stat-card,
+.dia-card {
+  background: white;
+  border-radius: 16px;
   padding: 20px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
 }
 
-ul {
-  padding-left: 20px;
+.stat-card span {
+  font-size: 32px;
 }
 
-li {
-  margin-bottom: 8px;
+.stat-card strong {
+  display: block;
+  font-size: 26px;
+  color: #0077b6;
+  margin: 10px 0;
+}
+
+.stat-card p,
+.dia-card p {
+  color: #555;
+}
+
+.pronostico {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.dia-card h3 {
+  color: #023e8a;
+  font-size: 16px;
+}
+
+.footer {
+  margin-top: 28px;
+  padding: 16px;
+  color: #5f6b75;
+  font-size: 14px;
 }
 </style>

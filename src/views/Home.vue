@@ -1,27 +1,39 @@
 <template>
-  <div class="container">
-    <h1>🌤️ App de Clima</h1>
+  <main class="home">
+    <header class="titulo">
+      <h1>🌤️ App de Clima</h1>
+      <p>Consulta el clima actual y el pronóstico de las principales ciudades.</p>
+    </header>
+    <section class="panel-controles">
+      <div class="busqueda">
+        <label for="buscar">Buscar</label>
 
-    <input type="text" v-model="busqueda" placeholder="Buscar ciudad..." />
-    <div class="configuracion">
-      <label for="unidad">Unidad de temperatura:</label>
+        <input id="buscar" type="text" v-model="busqueda" placeholder="Ingrese una ciudad..." />
+      </div>
+      <div class="configuracion">
+        <label for="unidad">Unidad de temperatura:</label>
 
-      <select id="unidad" v-model="unidad">
-        <option value="C">Celsius (°C)</option>
-        <option value="F">Fahrenheit (°F)</option>
-      </select>
-    </div>
-    <LugarCard v-for="lugar in lugaresFiltrados" :key="lugar.id" :lugar="lugar" :unidad="unidad" />
+        <select id="unidad" v-model="unidad">
+          <option value="C">Celsius (°C)</option>
+          <option value="F">Fahrenheit (°F)</option>
+        </select>
+      </div>
+    </section>
+
     <p v-if="cargando">Cargando clima...</p>
 
-    <div v-else class="lugares">
-      <LugarCard v-for="lugar in lugaresFiltrados" :key="lugar.id" :lugar="lugar" />
-    </div>
+    <section v-else class="lugares">
+      <LugarCard v-for="lugar in lugaresFiltrados" :key="lugar.id" :lugar="lugar" :unidad="unidad" />
+    </section>
 
     <p v-if="!cargando && lugaresFiltrados.length === 0">
       No se encontraron lugares.
     </p>
-  </div>
+
+    <footer class="footer">
+      <p>© 2026 App de Clima creada por Luisa Hoyos | Derechos reservados.</p>
+    </footer>
+  </main>
 </template>
 
 <script>
@@ -79,22 +91,111 @@ export default {
 </script>
 
 <style scoped>
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 20px;
+.titulo h1 {
+  color: #023e8a;
+  font-size: 44px;
+  margin-bottom: 8px;
 }
 
-input {
+.titulo p {
+  color: #5f6b75;
+  font-size: 17px;
+}
+
+.home {
+  max-width: 1250px;
+  margin: auto;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 48px;
+  margin-bottom: 30px;
+}
+
+.busqueda {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.busqueda label {
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #023e8a;
+}
+
+.panel-controles {
+  background: white;
+  padding: 18px 22px;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  display: grid;
+  grid-template-columns: 5fr 2fr;
+  column-gap: 35px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+
+input,
+select {
   width: 100%;
-  padding: 10px;
-  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid #d0d7de;
+  border-radius: 10px;
   font-size: 16px;
+  transition: all .2s ease;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #0077b6;
+  box-shadow: 0 0 0 3px rgba(0, 119, 182, .15);
+}
+
+.configuracion {
+  text-align: left;
+}
+
+.configuracion label {
+  display: block;
+  margin-bottom: 8px;
+  color: #023e8a;
+  font-weight: bold;
 }
 
 .lugares {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .panel-controles {
+    grid-template-columns: 1fr;
+  }
+
+  .lugares {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 36px;
+  }
+
+  .lugares {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer {
+  margin-top: 28px;
+  padding: 16px;
+  color: #5f6b75;
+  font-size: 14px;
 }
 </style>
