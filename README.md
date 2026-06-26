@@ -1,66 +1,74 @@
-# 🌤️ App de Clima - Módulo 6 (Vue.js)
+# 🌤️ App de Clima - Módulo 7
 
 ## Descripción
 
-Esta aplicación corresponde al proyecto del Módulo 6 del curso Front End Trainee. Consiste en una aplicación SPA (Single Page Application) desarrollada con Vue.js que permite consultar el clima actual de distintas ciudades utilizando la API de Open-Meteo.
+Aplicación SPA desarrollada con Vue.js que permite consultar el clima de distintas ciudades mediante la API Open-Meteo. En esta versión se incorpora un sistema básico de autenticación utilizando Vuex para gestionar el estado global del usuario, además de rutas protegidas y personalización según el usuario autenticado.
 
-La aplicación muestra información meteorológica en tiempo real, permite navegar entre diferentes vistas mediante Vue Router y consultar el pronóstico semanal junto con estadísticas climáticas.
+## Sistema de usuarios
+
+La autenticación se realiza mediante usuarios simulados (mock). Al iniciar sesión, Vuex almacena la información del usuario:
+
+- Nombre
+- Correo electrónico
+- Preferencia de temperatura (°C / °F)
+- Lugares favoritos
 
 ## Funcionalidades
 
-* Visualización del clima actual de distintas ciudades.
-* Búsqueda de ciudades mediante un filtro.
-* Cambio de unidad de temperatura entre Celsius (°C) y Fahrenheit (°F).
-* Vista de detalle con:
+- Consulta del clima actual de distintas ciudades.
+- Búsqueda de ciudades.
+- Cambio de unidad de temperatura.
+- Inicio y cierre de sesión.
+- Estado global de autenticación con Vuex.
+- Visualización del usuario autenticado.
+- Gestión de preferencias de temperatura.
+- Visualización de lugares favoritos.
+- Rutas protegidas mediante Vue Router.
 
-* Temperatura actual.
-* Velocidad del viento.* Pronóstico semanal.
-* Estadísticas de temperatura (máxima, mínima y promedio).
-* Navegación entre vistas utilizando Vue Router sin recargar la página.
+## Usuarios de prueba
 
-## Vistas
+**Correo:** `admin@clima.com`
 
-### Home (/)
+**Contraseña:** `123456`
 
-* Listado de ciudades.
-* Buscador por nombre.
-* Selector de unidad de temperatura.
-* Tarjetas con información del clima.
+## Rutas
 
-### Detalle (/lugar/:id)
-
-* Información ampliada de la ciudad.
-* Pronóstico semanal.
-* Estadísticas del clima.
-* Enlace para volver al inicio.
+- `/` → Página principal.
+- `/lugar/:id` → Detalle del clima de una ciudad.
+- `/login` → Inicio de sesión.
+- `/registro` → Registro simulado.
+- `/favoritos` → Lugares favoritos (ruta protegida).
+- `/preferencias` → Preferencias del usuario (ruta protegida).
 
 ## Tecnologías utilizadas
 
-* Vue.js
-* Vue Router
-* JavaScript
-* HTML5
-* CSS3
-* Vite
-* Open-Meteo API
+- Vue.js 3
+- Vue Router
+- Vuex
+- JavaScript
+- HTML5
+- CSS3
+- Vite
+- Open-Meteo API
 
 ## Instalación
 
 Clonar el repositorio:
 
-git clone URL_DEL_REPOSITORIO
+`git clone https://github.com/luisahoyos757-cmd/Clima-vue-m7.git`
 
 Ingresar a la carpeta:
 
-cd clima-vue-m6
+`cd clima-vue-m6`
 
 Instalar dependencias:
 
-npm install
+`npm install`
 
-Ejecutar el proyecto:
+Ejecutar la aplicación:
 
-npm run dev
+`npm run dev`
 
 ## Repositorio
--https://github.com/luisahoyos757-cmd/Clima-vue-m6.git
+
+-https://github.com/luisahoyos757-cmd/Clima-vue-m7.git

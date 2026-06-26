@@ -1,4 +1,5 @@
 <template>
+
   <main class="home">
     <header class="titulo">
       <h1>🌤️ App de Clima</h1>
@@ -54,17 +55,32 @@ export default {
       lugares: [],
       api: new ApiClima(),
       cargando: true,
-      unidad: "C",
     };
   },
 
-  computed: {
-    lugaresFiltrados() {
-      return this.lugares.filter((lugar) =>
-        lugar.nombre.toLowerCase().includes(this.busqueda.toLowerCase())
-      );
+ computed: {
+  lugaresFiltrados() {
+    return this.lugares.filter((lugar) =>
+      lugar.nombre.toLowerCase().includes(this.busqueda.toLowerCase())
+    );
+  },
+
+  unidad: {
+    get() {
+      if (this.$store.getters.isAuthenticated) {
+        return this.$store.getters.usuarioActual.preferencias.unidad;
+      }
+
+      return "C";
+    },
+
+    set(valor) {
+      if (this.$store.getters.isAuthenticated) {
+        this.$store.commit("ACTUALIZAR_UNIDAD", valor);
+      }
     },
   },
+},
 
   async mounted() {
     await this.cargarCiudades();
@@ -75,13 +91,22 @@ export default {
       this.cargando = true;
 
       try {
-        const datos = await Promise.all(
-          ciudadesBase.map((ciudad) => this.api.obtenerClimaCiudad(ciudad))
-        );
+        const datos = [];
+
+        for (const ciudad of ciudadesBase) {
+          try {
+            const clima = await this.api.obtenerClimaCiudad(ciudad);
+            datos.push(clima);
+          } catch (error) {
+            console.error(`No se pudo cargar ${ciudad.nombre}`, error);
+          }
+        }
 
         this.lugares = datos;
+
       } catch (error) {
-        console.error(error);
+        console.error("Error al cargar ciudades:", error);
+        this.lugares = [];
       } finally {
         this.cargando = false;
       }
