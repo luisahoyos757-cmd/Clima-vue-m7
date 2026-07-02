@@ -22,7 +22,10 @@
     </section>
 
     <p v-if="cargando">Cargando clima...</p>
-
+    <p v-if="error" class="mensaje-error">
+      {{ error }}
+    </p>
+    
     <section v-else class="lugares">
       <LugarCard v-for="lugar in lugaresFiltrados" :key="lugar.id" :lugar="lugar" :unidad="unidad" />
     </section>
@@ -39,8 +42,6 @@
 
 <script>
 import LugarCard from "../components/LugarCard.vue";
-import { ciudadesBase } from "../data/lugares";
-import { ApiClima } from "../services/apiClima";
 
 export default {
   name: "Home",
@@ -52,65 +53,47 @@ export default {
   data() {
     return {
       busqueda: "",
-      lugares: [],
-      api: new ApiClima(),
-      cargando: true,
     };
   },
 
- computed: {
-  lugaresFiltrados() {
-    return this.lugares.filter((lugar) =>
-      lugar.nombre.toLowerCase().includes(this.busqueda.toLowerCase())
-    );
-  },
-
-  unidad: {
-    get() {
-      if (this.$store.getters.isAuthenticated) {
-        return this.$store.getters.usuarioActual.preferencias.unidad;
-      }
-
-      return "C";
+  computed: {
+    lugares() {
+      return this.$store.getters.lugares;
     },
 
-    set(valor) {
-      if (this.$store.getters.isAuthenticated) {
-        this.$store.commit("ACTUALIZAR_UNIDAD", valor);
-      }
+    cargando() {
+      return this.$store.getters.cargando;
     },
-  },
-},
 
-  async mounted() {
-    await this.cargarCiudades();
-  },
+    error() {
+      return this.$store.getters.error;
+    },
 
-  methods: {
-    async cargarCiudades() {
-      this.cargando = true;
+    lugaresFiltrados() {
+      return this.lugares.filter((lugar) =>
+        lugar.nombre.toLowerCase().includes(this.busqueda.toLowerCase())
+      );
+    },
 
-      try {
-        const datos = [];
-
-        for (const ciudad of ciudadesBase) {
-          try {
-            const clima = await this.api.obtenerClimaCiudad(ciudad);
-            datos.push(clima);
-          } catch (error) {
-            console.error(`No se pudo cargar ${ciudad.nombre}`, error);
-          }
+    unidad: {
+      get() {
+        if (this.$store.getters.isAuthenticated) {
+          return this.$store.getters.usuarioActual.preferencias.unidad;
         }
 
-        this.lugares = datos;
+        return "C";
+      },
 
-      } catch (error) {
-        console.error("Error al cargar ciudades:", error);
-        this.lugares = [];
-      } finally {
-        this.cargando = false;
-      }
+      set(valor) {
+        if (this.$store.getters.isAuthenticated) {
+          this.$store.commit("ACTUALIZAR_UNIDAD", valor);
+        }
+      },
     },
+  },
+
+  async mounted() {
+    await this.$store.dispatch("cargarLugares");
   },
 };
 </script>

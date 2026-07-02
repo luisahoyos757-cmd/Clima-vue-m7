@@ -3,6 +3,9 @@
     <router-link class="volver" to="/">⬅ Volver al inicio</router-link>
 
     <p v-if="cargando">Cargando información...</p>
+    <p v-if="error" class="mensaje-error">
+      {{ error }}
+    </p>
 
     <div v-else-if="lugar">
       <section class="hero">
@@ -31,6 +34,29 @@
           <strong>{{ estadisticas.promedio }} °C</strong>
           <p>Promedio</p>
         </div>
+
+        <div class="stat-card">
+          <span>☀️</span>
+          <strong>{{ estadisticas.diasCalurosos }}</strong>
+          <p>Días calurosos</p>
+        </div>
+
+        <div class="stat-card">
+          <span>⛅</span>
+          <strong>{{ estadisticas.diasTemplados }}</strong>
+          <p>Días templados</p>
+        </div>
+
+        <div class="stat-card">
+          <span>🌧️</span>
+          <strong>{{ estadisticas.diasFrios }}</strong>
+          <p>Días fríos</p>
+        </div>
+
+      </div>
+
+      <div class="alerta" v-if="alerta">
+        {{ alerta }}
       </div>
 
       <h2>Pronóstico</h2>
@@ -49,46 +75,40 @@
 </template>
 
 <script>
-import { ciudadesBase } from "../data/lugares";
-import { ApiClima } from "../services/apiClima";
-import { calcularEstadisticas } from "../utilidades/clima";
+import { calcularEstadisticas, generarAlerta } from "../utilidades/clima";
 
 export default {
   name: "LugarDetalle",
 
-  data() {
-    return {
-      lugar: null,
-      estadisticas: null,
-      cargando: true,
-      api: new ApiClima(),
-    };
+  computed: {
+    lugar() {
+      return this.$store.getters.lugarSeleccionado;
+    },
+
+    cargando() {
+      return this.$store.getters.cargando;
+    },
+
+    error() {
+      return this.$store.getters.error;
+    },
+
+    estadisticas() {
+      if (!this.lugar) return null;
+      return calcularEstadisticas(this.lugar.pronostico);
+    },
+
+    alerta() {
+      if (!this.lugar) return "";
+      return generarAlerta(this.lugar.pronostico);
+    },
   },
 
   async mounted() {
-    await this.cargarLugar();
-  },
-
-  methods: {
-    async cargarLugar() {
-      const id = Number(this.$route.params.id);
-
-      const ciudad = ciudadesBase.find((item) => item.id === id);
-
-      if (!ciudad) {
-        this.cargando = false;
-        return;
-      }
-
-      try {
-        this.lugar = await this.api.obtenerClimaCiudad(ciudad);
-        this.estadisticas = calcularEstadisticas(this.lugar.pronostico);
-      } catch (error) {
-        console.error("Error al cargar el detalle:", error);
-      } finally {
-        this.cargando = false;
-      }
-    },
+    await this.$store.dispatch(
+      "cargarLugarSeleccionado",
+      this.$route.params.id
+    );
   },
 };
 </script>
@@ -130,9 +150,10 @@ export default {
 
 .estadisticas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 20px;
   margin: 20px 0 35px;
+  padding: 16px;
 }
 
 .stat-card,
@@ -176,5 +197,15 @@ export default {
   padding: 16px;
   color: #5f6b75;
   font-size: 14px;
+}
+
+.alerta {
+  margin-top: 25px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #fff8e1;
+  border-left: 6px solid #f59e0b;
+  font-weight: 600;
+  color: #92400e;
 }
 </style>
